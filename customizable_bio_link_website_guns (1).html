@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Custom Bio Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --card-bg: rgba(20,20,20,0.55);
+    --blur: 20px;
+    --text: #ffffff;
+    --accent: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Playfair Display SC', serif;
+    height: 100vh;
+    overflow: hidden;
+    color: var(--text);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    backdrop-filter: blur(6px);
+    z-index: 0;
+  }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    width: 95%;
+    max-width: 420px;
+    padding: 30px;
+    border-radius: 24px;
+    background: var(--card-bg);
+    backdrop-filter: blur(var(--blur));
+    text-align: center;
+    box-shadow: 0 0 40px rgba(0,0,0,0.5);
+    animation: fadeIn 1.2s ease forwards;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .pfp {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 16px;
+    border: 3px solid var(--accent);
+  }
+
+  h1 {
+    font-size: 32px;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  p.bio { opacity: 0.85; margin-bottom: 20px; }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px 8px;
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    text-decoration: none;
+    background: rgba(255,255,255,0.08);
+    transition: 0.25s;
+  }
+
+  .links a img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+  }
+
+  .links a:hover {
+    background: rgba(255,255,255,0.2);
+    transform: translateY(-3px);
+  }
+
+  footer {
+    margin-top: 18px;
+    font-size: 12px;
+    opacity: 0.5;
+  }
+
+  /* Loading Screen */
+  #loader {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    transition: opacity 0.8s ease;
+  }
+
+  .loader-card {
+    text-align: center;
+    color: white;
+    cursor: pointer;
+  }
+
+  .loader-card h2 {
+    font-size: 42px;
+    margin-bottom: 10px;
+  }
+
+  .loader-card p {
+    opacity: 0.6;
+    font-size: 14px;
+    letter-spacing: 2px;
+  }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-card">
+    <h2>Loading...</h2>
+    <p>Click to enter</p>
+  </div>
+</div>
+
+<div class="overlay"></div>
+
+<div class="card">
+  <img id="pfp" class="pfp" src="" alt="pfp">
+  <h1 id="username"></h1>
+  <p class="bio" id="bio"></p>
+  <div class="links" id="links"></div>
+  <footer id="footer"></footer>
+</div>
+
+<audio id="bgMusic" loop></audio>
+
+<script>
+
+const CONFIG = {
+  username: "sloiz",
+  bio: "get on my lvl",
+  profilePicture: "https://i.pinimg.com/736x/96/56/4c/96564c8c5df4098d57b222b4ddb25225.jpg",
+
+  background: {
+    type: "gif",
+    value: "https://i.pinimg.com/originals/de/e7/85/dee7851208617e0febcb569fd10ded72.gif"
+  },
+
+  theme: {
+    cardBackground: "rgba(20,20,20,0.55)",
+    textColor: "#ffffff",
+    accentColor: "#ffffff",
+    blurAmount: "20px"
+  },
+
+  music: {
+    enabled: true,
+    url: "",
+    volume: 1
+  },
+
+  links: [
+    { label: "Instagram", url: "https://www.instagram.com/sloiiz/" },
+    { label: "Roblox", url: "https://www.roblox.com/users/510192444/profile" },
+    { label: "Discord", url: "https://discord.com/users/780893171940065300" }
+  ],
+
+  footer: ""
+};
+
+// Apply theme
+const root = document.documentElement;
+root.style.setProperty('--card-bg', CONFIG.theme.cardBackground);
+root.style.setProperty('--text', CONFIG.theme.textColor);
+root.style.setProperty('--accent', CONFIG.theme.accentColor);
+root.style.setProperty('--blur', CONFIG.theme.blurAmount);
+
+// Set content
+document.getElementById('username').textContent = CONFIG.username;
+document.getElementById('bio').textContent = CONFIG.bio;
+document.getElementById('pfp').src = CONFIG.profilePicture;
+document.getElementById('footer').textContent = CONFIG.footer;
+
+// Background
+if (CONFIG.background.type === 'image' || CONFIG.background.type === 'gif') {
+  document.body.style.backgroundImage = `url('${CONFIG.background.value}')`;
+} else if (CONFIG.background.type === 'color') {
+  document.body.style.background = CONFIG.background.value;
+} else if (CONFIG.background.type === 'video') {
+  const vid = document.createElement('video');
+  vid.src = CONFIG.background.value;
+  vid.autoplay = true;
+  vid.loop = true;
+  vid.muted = true;
+  vid.style.position = 'fixed';
+  vid.style.inset = 0;
+  vid.style.objectFit = 'cover';
+  vid.style.zIndex = -1;
+  document.body.appendChild(vid);
+}
+
+// Icons
+const ICONS = {
+  instagram: "https://cdn.simpleicons.org/instagram/ffffff",
+  tiktok: "https://cdn.simpleicons.org/tiktok/ffffff",
+  discord: "https://cdn.simpleicons.org/discord/ffffff",
+  roblox: "https://cdn.simpleicons.org/roblox/ffffff",
+  twitter: "https://cdn.simpleicons.org/x/ffffff",
+  youtube: "https://cdn.simpleicons.org/youtube/ffffff",
+  github: "https://cdn.simpleicons.org/github/ffffff"
+};
+
+const linksContainer = document.getElementById('links');
+CONFIG.links.forEach(link => {
+  const a = document.createElement('a');
+  a.href = link.url;
+  a.target = '_blank';
+
+  const img = document.createElement('img');
+  img.src = ICONS[link.label.toLowerCase()] || ICONS.github;
+  img.alt = link.label;
+
+  a.appendChild(img);
+  linksContainer.appendChild(a);
+});
+
+// Loader click
+const loader = document.getElementById('loader');
+loader.addEventListener('click', () => {
+  loader.style.opacity = '0';
+  setTimeout(() => loader.style.display = 'none', 800);
+
+  if (CONFIG.music.enabled && CONFIG.music.url) {
+    const music = document.getElementById('bgMusic');
+    music.src = CONFIG.music.url;
+    music.volume = CONFIG.music.volume;
+    music.play().catch(() => {});
+  }
+});
+
+</script>
+
+</body>
+</html>
